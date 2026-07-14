@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌸 Женский календарь</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fce4ec, #f3e5f5, #e8eaf6);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(156, 39, 176, 0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #7b1fa2;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #9c27b0;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        
+        .sync-banner {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .sync-banner.error {
+            background: #ffebee;
+            border-color: #ef5350;
+            color: #c62828;
+        }
+        
+        .warning-banner {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #e65100;
+            display: none;
+        }
+        .warning-banner.show {
+            display: block;
+        }
+        
+        .phase-panel {
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .phase-panel .phase-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4a148c;
+        }
+        .phase-panel .phase-desc {
+            font-size: 12px;
+            color: #6a1b9a;
+            margin-top: 3px;
+        }
+        
+        .moon-section {
+            background: #e8eaf6;
+            border-radius: 15px;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .moon-section .moon-emoji {
+            font-size: 30px;
+            display: inline-block;
+        }
+        .moon-section .moon-text {
+            font-size: 15px;
+            color: #283593;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        .cycle-info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .cycle-info .info-item {
+            background: #f3e5f5;
+            border-radius: 12px;
+            padding: 8px 5px;
+            text-align: center;
+        }
+        .cycle-info .number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #6a1b9a;
+        }
+        .cycle-info .label {
+            font-size: 10px;
+            color: #7b1fa2;
+        }
+        .cycle-info .info-item.danger .number {
+            color: #c62828;
+        }
+        .cycle-info .info-item.warning .number {
+            color: #e65100;
+        }
+        .cycle-info .info-item.disabled .number {
+            color: #9e9e9e;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .controls button {
+            background: #9c27b0;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .controls button:hover {
+            background: #6a1b9a;
+            transform: scale(1.1);
+        }
+        .controls button:active {
+            transform: scale(0.95);
+        }
+        .controls .month-year {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4a148c;
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: #6a1b9a;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fafafa;
+            color: #424242;
+            font-weight: 500;
+            position: relative;
+            min-height: 40px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .day:hover {
+            background: #f3e5f5;
+            transform: scale(1.05);
+        }
+        .day:active {
+            transform: scale(0.95);
+        }
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+        .day.empty:hover {
+            transform: none;
+            background: transparent;
+        }
+        .day.protected {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .day.protected:hover {
+            transform: none;
+            background: #fafafa;
+        }
+        
+        .day.period {
+            background: #e91e63;
+            color: white;
+        }
+        .day.ovulation {
+            background: #4caf50;
+            color: white;
+        }
+        .day.ovulation:hover {
+            background: #388e3c;
+        }
+        .day.pms {
+            background: #ff9800;
+            color: white;
+        }
+        .day.pms:hover {
+            background: #f57c00;
+        }
+        .day.predicted-period {
+            background: #f8bbd0;
+            color: #880e4f;
+        }
+        .day.predicted-ovulation {
+            background: #a5d6a7;
+            color: #1b5e20;
+        }
+        .day.predicted-pms {
+            background: #ffe0b2;
+            color: #bf360c;
+        }
+        .day.delay {
+            background: #bdbdbd !important;
+            color: #424242 !important;
+            opacity: 0.7;
+        }
+        .day.today {
+            border: 3px solid #7b1fa2;
+        }
+        .day .moon-icon {
+            font-size: 10px;
+            position: absolute;
+            top: 1px;
+            right: 1px;
+        }
+        .day .lock-icon {
+            font-size: 10px;
+            position: absolute;
+            bottom: 1px;
+            left: 1px;
+        }
+        .day .symptom-dot {
+            position: absolute;
+            bottom: 2px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #9c27b0;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
+            font-size: 11px;
+        }
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .legend .color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .legend .color-box.red { background: #e91e63; }
+        .legend .color-box.green { background: #4caf50; }
+        .legend .color-box.orange { background: #ff9800; }
+        .legend .color-box.pink { background: #f8bbd0; }
+        .legend .color-box.gray { background: #bdbdbd; }
+        
+        .symptoms-section {
+            background: #f3e5f5;
+            border-radius: 15px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        .symptoms-section h3 {
+            color: #4a148c;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .symptom-btn {
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 2px solid #ce93d8;
+            background: white;
+            color: #4a148c;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .symptom-btn:hover {
+            background: #f3e5f5;
+        }
+        .symptom-btn:active {
+            transform: scale(0.95);
+        }
+        .symptom-btn.active {
+            background: #9c27b0;
+            color: white;
+            border-color: #9c27b0;
+        }
+        
+        .normal-symptoms {
+            background: #e8eaf6;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .normal-symptoms .title {
+            font-size: 12px;
+            color: #283593;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .normal-symptoms .symptom-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .normal-symptoms .symptom-tag {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: white;
+            color: #283593;
+            border: 1px solid #c5cae9;
+        }
+        .normal-symptoms .symptom-tag.possible {
+            background: #fff3e0;
+            border-color: #ffcc80;
+            color: #e65100;
+        }
+        .normal-symptoms .symptom-tag.common {
+            background: #fce4ec;
+            border-color: #ef9a9a;
+            color: #c62828;
+        }
+        .normal-symptoms .symptom-tag.ovulation {
+            background: #e8f5e9;
+            border-color: #a5d6a7;
+            color: #1b5e20;
+        }
+        
+        .analysis-section {
+            background: #f3e5f5;
+            border-radius: 15px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        .analysis-section h3 {
+            color: #4a148c;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .analysis-section .analysis-item {
+            font-size: 13px;
+            color: #4a148c;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .tips-section {
+            background: #f3e5f5;
+            border-radius: 15px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        .tips-section h3 {
+            color: #4a148c;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .tips-section .tip {
+            font-size: 13px;
+            color: #4a148c;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .stats .stat-item {
+            background: #f3e5f5;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+        }
+        .stats .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #6a1b9a;
+        }
+        .stats .stat-label {
+            font-size: 10px;
+            color: #7b1fa2;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-group button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .btn-group button:active {
+            transform: scale(0.97);
+        }
+        .reset-btn {
+            background: #fce4ec;
+            color: #c2185b;
+            border: 2px solid #e91e63;
+        }
+        .reset-btn:hover {
+            background: #e91e63;
+            color: white;
+        }
+        .exclude-btn {
+            background: #fff3e0;
+            color: #e65100;
+            border: 2px solid #ff9800;
+        }
+        .exclude-btn:hover {
+            background: #ff9800;
+            color: white;
+        }
+        .exclude-btn.active {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .export-btn {
+            background: #e8eaf6;
+            color: #283593;
+            border: 2px solid #5c6bc0;
+        }
+        .export-btn:hover {
+            background: #5c6bc0;
+            color: white;
+        }
+        
+        .info-text {
+            text-align: center;
+            font-size: 11px;
+            color: #7b1fa2;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 400px) {
+            .container { padding: 12px; }
+            .day { font-size: 11px; min-height: 34px; }
+            .cycle-info .number { font-size: 16px; }
+            .cycle-info { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+            .cycle-info .info-item { padding: 4px; }
+            .symptoms-grid { grid-template-columns: 1fr 1fr; }
+            .symptom-btn { font-size: 10px; padding: 4px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌸 Женский календарь</h1>
+    <div class="subtitle">📱 Данные сохраняются локально</div>
+
+    <div class="sync-banner" id="syncBanner">
+        <span id="syncIcon">💾</span>
+        <span class="sync-status" id="syncStatus">Данные в кэше браузера</span>
+    </div>
+
+    <div class="warning-banner" id="warningBanner">
+        ⚠️ Недостаточно данных для прогноза
+    </div>
+
+    <div class="phase-panel" id="phasePanel">
+        <div class="phase-name" id="phaseName">🌱 Фолликулярная фаза</div>
+        <div class="phase-desc" id="phaseDesc">Подготовка к овуляции</div>
+    </div>
+
+    <div class="moon-section" id="moonSection">
+        <span class="moon-emoji" id="moonEmoji">🌑</span>
+        <span class="moon-text" id="moonText">Новолуние</span>
+    </div>
+
+    <div class="cycle-info" id="cycleInfo">
+        <div class="info-item">
+            <div class="number" id="cycleDay">--</div>
+            <div class="label">День цикла</div>
+        </div>
+        <div class="info-item">
+            <div class="number" id="daysUntilPeriod">--</div>
+            <div class="label">До месячных</div>
+        </div>
+        <div class="info-item" id="delayInfo">
+            <div class="number" id="delayDays">0</div>
+            <div class="label">Задержка</div>
+        </div>
+        <div class="info-item">
+            <div class="number" id="cycleLength">--</div>
+            <div class="label">Средний цикл</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevMonth">◀</button>
+        <div class="month-year" id="monthYear">Май 2026</div>
+        <button id="nextMonth">▶</button>
+    </div>
+
+    <div class="weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div>
+        <div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div class="days" id="calendarDays"></div>
+
+    <div class="legend">
+        <span><span class="color-box red"></span> Месячные</span>
+        <span><span class="color-box green"></span> Овуляция</span>
+        <span><span class="color-box orange"></span> ПМС</span>
+        <span><span class="color-box gray"></span> Задержка</span>
+    </div>
+
+    <div class="symptoms-section">
+        <h3>📝 Какие симптомы в норме сегодня?</h3>
+        <div id="normalSymptomsContainer">
+            <div class="normal-symptoms">
+                <div class="title">🌸 Сегодня в норме:</div>
+                <div class="symptom-list" id="normalSymptomsList">
+                    <span class="symptom-tag">😊 Хорошее настроение</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="symptoms-section">
+        <h3>📝 Отметь свои симптомы сегодня</h3>
+        <div class="symptoms-grid" id="symptomsGrid">
+            <button class="symptom-btn" data-symptom="pain">😣 Боли внизу живота</button>
+            <button class="symptom-btn" data-symptom="headache">🤕 Головная боль</button>
+            <button class="symptom-btn" data-symptom="breast">🤱 Набухание груди</button>
+            <button class="symptom-btn" data-symptom="mood">😤 Перепады настроения</button>
+            <button class="symptom-btn" data-symptom="fatigue">😴 Усталость</button>
+            <button class="symptom-btn" data-symptom="cramps">🔄 Спазмы</button>
+            <button class="symptom-btn" data-symptom="nausea">🤢 Тошнота</button>
+            <button class="symptom-btn" data-symptom="acne">😟 Прыщи</button>
+        </div>
+    </div>
+
+    <div class="analysis-section" id="analysisSection">
+        <h3>📊 Анализ циклов</h3>
+        <div id="analysisContainer">
+            <div class="analysis-item">📝 Отметьте 2+ циклов для анализа</div>
+        </div>
+    </div>
+
+    <div class="tips-section" id="tipsSection">
+        <h3>💡 Советы на сегодня</h3>
+        <div id="tipsContainer">
+            <div class="tip">🌸 Добрый день! Отслеживайте свои ощущения.</div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number" id="periodDaysCount">0</div>
+            <div class="stat-label">Дней в цикле</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="avgCycleLength">--</div>
+            <div class="stat-label">Средний цикл</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="periodCount">0</div>
+            <div class="stat-label">Всего циклов</div>
+        </div>
+    </div>
+
+    <div class="btn-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="reset-btn" id="resetBtn" style="flex: 1;">🗑️ Очистить прошлые циклы</button>
+        <button class="exclude-btn" id="excludeBtn" style="flex: 1;">⏭️ Исключить этот цикл</button>
+    </div>
+    <div class="btn-group" style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+        <button class="export-btn" id="exportBtn" style="flex: 1;">💾 Сохранить данные в файл</button>
+        <button class="export-btn" id="importBtn" style="flex: 1;">📂 Загрузить данные из файла</button>
+    </div>
+    <div class="info-text">🔒 Текущий цикл защищён от удаления</div>
+</div>
+
+<script>
+// ============================================================
+//  ЛОКАЛЬНАЯ ВЕРСИЯ (ДАННЫЕ В БРАУЗЕРЕ + ЭКСПОРТ/ИМПОРТ)
+// ============================================================
+
+let periodData = {
+    periodDays: [],
+    excludedCycles: [],
+    symptoms: {}
+};
+
+let currentDate = new Date();
+currentDate.setDate(1);
+
+// ----- ФУНКЦИИ ДАТЫ -----
+function dateToStr(d) {
+    return d.toISOString().split('T')[0];
+}
+
+function strToDate(s) {
+    return new Date(s + 'T00:00:00');
+}
+
+function getTodayStr() {
+    return dateToStr(new Date());
+}
+
+function getAllPeriodDays() {
+    return new Set(periodData.periodDays);
+}
+
+function getPeriodStarts() {
+    const days = new Set(periodData.periodDays);
+    const starts = [];
+    const sorted = [...periodData.periodDays].sort();
+    
+    for (let i = 0; i < sorted.length; i++) {
+        const current = strToDate(sorted[i]);
+        const prev = new Date(current);
+        prev.setDate(prev.getDate() - 1);
+        const prevStr = dateToStr(prev);
+        
+        if (!days.has(prevStr)) {
+            starts.push(sorted[i]);
+        }
+    }
+    return starts.sort();
+}
+
+function getLastPeriodStart() {
+    const starts = getPeriodStarts();
+    if (starts.length === 0) return null;
+    return starts[starts.length - 1];
+}
+
+function getAllCycles() {
+    const starts = getPeriodStarts();
+    const cycles = [];
+    for (let i = 1; i < starts.length; i++) {
+        const prev = strToDate(starts[i-1]);
+        const curr = strToDate(starts[i]);
+        const diff = Math.floor((curr - prev) / (1000*60*60*24));
+        cycles.push({
+            start: starts[i-1],
+            end: starts[i],
+            length: diff,
+            excluded: periodData.excludedCycles.includes(starts[i-1])
+        });
+    }
+    return cycles;
+}
+
+function getAverageCycle() {
+    const cycles = getAllCycles();
+    const normalCycles = cycles.filter(c => 
+        c.length >= 20 && c.length <= 45 && !c.excluded
+    );
+    if (normalCycles.length === 0) return 28;
+    const sum = normalCycles.reduce((a, b) => a + b.length, 0);
+    return Math.round(sum / normalCycles.length);
+}
+
+function getCycleDay(dateStr) {
+    const lastStart = getLastPeriodStart();
+    if (!lastStart) return null;
+    const start = strToDate(lastStart);
+    const date = strToDate(dateStr);
+    if (date < start) return null;
+    const diff = Math.floor((date - start) / (1000*60*60*24)) + 1;
+    return diff;
+}
+
+function getCurrentCycleDay() {
+    return getCycleDay(getTodayStr());
+}
+
+function isDayProtected(dateStr) {
+    const lastStart = getLastPeriodStart();
+    if (!lastStart) return false;
+    const start = strToDate(lastStart);
+    const date = strToDate(dateStr);
+    if (date < start) return false;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    if (date > today) return false;
+    return true;
+}
+
+function getDaysUntilNextPeriod() {
+    const starts = getPeriodStarts();
+    if (starts.length < 2) return null;
+    const avg = getAverageCycle();
+    const lastStart = strToDate(starts[starts.length - 1]);
+    const nextStart = new Date(lastStart);
+    nextStart.setDate(nextStart.getDate() + avg);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const diff = Math.floor((nextStart - today) / (1000*60*60*24));
+    return diff;
+}
+
+function getDelayDays() {
+    const daysUntil = getDaysUntilNextPeriod();
+    if (daysUntil === null || daysUntil > 0) return 0;
+    return Math.abs(daysUntil);
+}
+
+function arePredictionsDisabled() {
+    const starts = getPeriodStarts();
+    if (starts.length < 2) return true;
+    const avg = getAverageCycle();
+    if (avg < 20 || avg > 45) return true;
+    const delay = getDelayDays();
+    if (delay > 5) return true;
+    return false;
+}
+
+// ----- ЛУНА -----
+const knownNewMoons = [
+    '2024-01-11', '2024-02-09', '2024-03-10', '2024-04-08',
+    '2024-05-08', '2024-06-06', '2024-07-06', '2024-08-04',
+    '2024-09-03', '2024-10-02', '2024-11-01', '2024-12-01',
+    '2025-01-29', '2025-02-28', '2025-03-29', '2025-04-27',
+    '2025-05-27', '2025-06-25', '2025-07-25', '2025-08-23',
+    '2025-09-22', '2025-10-21', '2025-11-20', '2025-12-20',
+    '2026-01-19', '2026-02-17', '2026-03-19', '2026-04-17',
+    '2026-05-17', '2026-06-15', '2026-07-14',
+    '2026-08-12', '2026-09-11', '2026-10-10', '2026-11-09',
+    '2026-12-09'
+];
+
+function getMoonPhase(dateStr) {
+    const date = strToDate(dateStr);
+    const synodicMonth = 29.53058867;
+    
+    let closestNewMoon = null;
+    let closestDays = Infinity;
+    
+    for (const nm of knownNewMoons) {
+        const nmDate = strToDate(nm);
+        const diff = (date - nmDate) / (1000 * 60 * 60 * 24);
+        if (diff >= 0 && diff < closestDays) {
+            closestDays = diff;
+            closestNewMoon = nmDate;
+        }
+    }
+    
+    if (!closestNewMoon) {
+        return { emoji: '🌑', name: 'Новолуние' };
+    }
+    
+    let daysSinceNewMoon = (date - closestNewMoon) / (1000 * 60 * 60 * 24);
+    daysSinceNewMoon = ((daysSinceNewMoon % synodicMonth) + synodicMonth) % synodicMonth;
+    let phase = daysSinceNewMoon / synodicMonth;
+    
+    let phaseName, emoji;
+    
+    if (phase < 0.03 || phase >= 0.97) { phaseName = '🌑 Новолуние'; emoji = '🌑'; }
+    else if (phase >= 0.03 && phase < 0.22) { phaseName = '🌒 Молодая луна'; emoji = '🌒'; }
+    else if (phase >= 0.22 && phase < 0.28) { phaseName = '🌓 Первая четверть'; emoji = '🌓'; }
+    else if (phase >= 0.28 && phase < 0.47) { phaseName = '🌔 Растущая луна'; emoji = '🌔'; }
+    else if (phase >= 0.47 && phase < 0.53) { phaseName = '🌕 Полнолуние'; emoji = '🌕'; }
+    else if (phase >= 0.53 && phase < 0.72) { phaseName = '🌖 Убывающая луна'; emoji = '🌖'; }
+    else if (phase >= 0.72 && phase < 0.78) { phaseName = '🌗 Последняя четверть'; emoji = '🌗'; }
+    else if (phase >= 0.78 && phase < 0.97) { phaseName = '🌘 Старая луна'; emoji = '🌘'; }
+    else { phaseName = '🌑 Новолуние'; emoji = '🌑'; }
+    
+    return { emoji: emoji, name: phaseName };
+}
+
+// ----- СИМПТОМЫ В НОРМЕ -----
+function getNormalSymptoms(cycleDay, avgCycle) {
+    if (cycleDay === null) return { symptoms: ['😊 Обычное состояние'], desc: 'Нет данных' };
+    
+    const ovulationDay = Math.round(avgCycle - 14);
+    const pmsStart = avgCycle - 7;
+    
+    if (cycleDay <= 5) {
+        return {
+            symptoms: [
+                { text: '🩸 Кровянистые выделения', type: 'common' },
+                { text: '😣 Возможны боли внизу живота', type: 'possible' },
+                { text: '😴 Повышенная усталость', type: 'possible' },
+                { text: '🤕 Головная боль', type: 'possible' }
+            ],
+            desc: 'Менструация — нормальный процесс'
+        };
+    }
+    
+    if (cycleDay < ovulationDay) {
+        return {
+            symptoms: [
+                { text: '💪 Прилив энергии', type: 'common' },
+                { text: '😊 Хорошее настроение', type: 'common' },
+                { text: '✨ Повышенная работоспособность', type: 'common' },
+                { text: '💧 Умеренные выделения', type: 'common' }
+            ],
+            desc: 'Фолликулярная фаза — время активности'
+        };
+    }
+    
+    if (cycleDay === ovulationDay || cycleDay === ovulationDay + 1) {
+        return {
+            symptoms: [
+                { text: '🥚 Повышенная фертильность', type: 'ovulation' },
+                { text: '💧 Прозрачные, тягучие выделения', type: 'ovulation' },
+                { text: '❤️ Повышенное либидо', type: 'ovulation' },
+                { text: '😣 Возможны лёгкие боли', type: 'possible' }
+            ],
+            desc: 'Овуляция — пик фертильности'
+        };
+    }
+    
+    if (cycleDay < pmsStart) {
+        return {
+            symptoms: [
+                { text: '🌿 Спокойное состояние', type: 'common' },
+                { text: '📚 Хорошая концентрация', type: 'common' },
+                { text: '🤱 Возможно набухание груди', type: 'possible' },
+                { text: '💧 Густые выделения', type: 'common' }
+            ],
+            desc: 'Лютеиновая фаза — время спокойствия'
+        };
+    }
+    
+    if (cycleDay >= pmsStart && cycleDay < avgCycle) {
+        return {
+            symptoms: [
+                { text: '😤 Перепады настроения', type: 'possible' },
+                { text: '🤱 Набухание груди', type: 'common' },
+                { text: '😴 Повышенная усталость', type: 'common' },
+                { text: '🍫 Тяга к сладкому', type: 'possible' },
+                { text: '😣 Боли внизу живота', type: 'possible' },
+                { text: '😟 Прыщи', type: 'possible' }
+            ],
+            desc: 'ПМС — будь нежной к себе'
+        };
+    }
+    
+    if (cycleDay >= avgCycle) {
+        return {
+            symptoms: [
+                { text: '⏳ Задержка', type: 'common' },
+                { text: '😌 Возможно ожидание', type: 'common' },
+                { text: '🧘 Расслабься, стресс влияет на цикл', type: 'common' }
+            ],
+            desc: 'Задержка — обрати внимание на цикл'
+        };
+    }
+    
+    return { symptoms: ['😊 Обычное состояние'], desc: '' };
+}
+
+// ----- ПРОГНОЗЫ -----
+function getPredictedPeriodDays() {
+    if (arePredictionsDisabled()) return new Set();
+    const starts = getPeriodStarts();
+    if (starts.length < 2) return new Set();
+    const avg = getAverageCycle();
+    const lastStart = strToDate(starts[starts.length - 1]);
+    const nextStart = new Date(lastStart);
+    nextStart.setDate(nextStart.getDate() + avg);
+    const predicted = new Set();
+    for (let i = 0; i < 5; i++) {
+        const d = new Date(nextStart);
+        d.setDate(d.getDate() + i);
+        predicted.add(dateToStr(d));
+    }
+    return predicted;
+}
+
+function getPredictedOvulationDays() {
+    if (arePredictionsDisabled()) return new Set();
+    const starts = getPeriodStarts();
+    if (starts.length < 2) return new Set();
+    const avg = getAverageCycle();
+    const lastStart = strToDate(starts[starts.length - 1]);
+    const nextStart = new Date(lastStart);
+    nextStart.setDate(nextStart.getDate() + avg);
+    const ovulation = new Date(nextStart);
+    ovulation.setDate(ovulation.getDate() - 14);
+    const predicted = new Set();
+    for (let i = 0; i < 2; i++) {
+        const d = new Date(ovulation);
+        d.setDate(d.getDate() + i);
+        predicted.add(dateToStr(d));
+    }
+    return predicted;
+}
+
+function getPredictedPMSDays() {
+    if (arePredictionsDisabled()) return new Set();
+    const starts = getPeriodStarts();
+    if (starts.length < 2) return new Set();
+    const avg = getAverageCycle();
+    const lastStart = strToDate(starts[starts.length - 1]);
+    const nextStart = new Date(lastStart);
+    nextStart.setDate(nextStart.getDate() + avg);
+    const predicted = new Set();
+    for (let i = 7; i >= 1; i--) {
+        const d = new Date(nextStart);
+        d.setDate(d.getDate() - i);
+        predicted.add(dateToStr(d));
+    }
+    return predicted;
+}
+
+// ----- ФАЗА ЦИКЛА -----
+function getPhase(dateStr) {
+    const day = getCycleDay(dateStr);
+    if (day === null) return { name: '—', desc: 'Нет данных' };
+    const avg = getAverageCycle();
+    const ovulationDay = Math.round(avg - 14);
+    const allPeriodDays = getAllPeriodDays();
+    
+    if (allPeriodDays.has(dateStr)) {
+        return { name: '🩸 Менструация', desc: 'Отдыхай и береги себя' };
+    }
+    
+    if (arePredictionsDisabled()) {
+        const starts = getPeriodStarts();
+        if (starts.length < 2) {
+            return { name: '📊 Сбор данных', desc: 'Отметь 2 цикла для прогнозов' };
+        }
+        return { name: '⏳ Анализ цикла', desc: 'Прогнозы временно отключены' };
+    }
+    
+    if (day < ovulationDay) return { name: '🌱 Фолликулярная фаза', desc: 'Энергия растёт' };
+    if (day === ovulationDay || day === ovulationDay + 1) return { name: '🥚 Овуляция', desc: 'Наибольшая фертильность' };
+    if (day < avg - 7) return { name: '🌿 Лютеиновая фаза', desc: 'Спокойствие и уют' };
+    if (day < avg) return { name: '😤 ПМС', desc: 'Будь добра к себе' };
+    return { name: '⏳ Задержка', desc: 'Обрати внимание на цикл' };
+}
+
+// ----- СИМПТОМЫ (ПОЛЬЗОВАТЕЛЬСКИЕ) -----
+function getSymptomsForDate(dateStr) {
+    if (!periodData.symptoms[dateStr]) return [];
+    return periodData.symptoms[dateStr];
+}
+
+function toggleSymptom(dateStr, symptom) {
+    if (!periodData.symptoms[dateStr]) {
+        periodData.symptoms[dateStr] = [];
+    }
+    
+    const index = periodData.symptoms[dateStr].indexOf(symptom);
+    if (index !== -1) {
+        periodData.symptoms[dateStr].splice(index, 1);
+        if (periodData.symptoms[dateStr].length === 0) {
+            delete periodData.symptoms[dateStr];
+        }
+    } else {
+        periodData.symptoms[dateStr].push(symptom);
+    }
+    
+    saveData();
+    updateSymptomsUI();
+    renderCalendar();
+    updateStats();
+}
+
+function updateSymptomsUI() {
+    const todayStr = getTodayStr();
+    const symptoms = getSymptomsForDate(todayStr);
+    
+    document.querySelectorAll('.symptom-btn').forEach(btn => {
+        const symptom = btn.dataset.symptom;
+        if (symptoms.includes(symptom)) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+// ----- АНАЛИЗ ЦИКЛОВ -----
+function analyzeCycles() {
+    const starts = getPeriodStarts();
+    const cycles = getAllCycles();
+    const analysis = [];
+    
+    if (starts.length < 2) {
+        return [{ text: '📝 Отметьте 2+ циклов для анализа', type: 'info' }];
+    }
+    
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const yearCycles = cycles.filter(c => {
+        const startDate = strToDate(c.start);
+        return startDate >= oneYearAgo;
+    });
+    
+    analysis.push({
+        text: `📊 За год отмечено ${yearCycles.length} циклов`,
+        type: 'info'
+    });
+    
+    const avg = getAverageCycle();
+    let avgStatus = 'good';
+    let avgText = `📏 Средняя длина цикла: ${avg} дней`;
+    if (avg < 24) { avgStatus = 'warning'; avgText += ' (короткий)'; }
+    else if (avg > 35) { avgStatus = 'warning'; avgText += ' (длинный)'; }
+    else { avgText += ' ✅ (норма)'; }
+    analysis.push({ text: avgText, type: avgStatus });
+    
+    const lengths = cycles.filter(c => !c.excluded && c.length >= 20 && c.length <= 45).map(c => c.length);
+    if (lengths.length >= 2) {
+        const maxDiff = Math.max(...lengths) - Math.min(...lengths);
+        let regStatus = 'good';
+        let regText = `📈 Разница между циклами: ${maxDiff} дней`;
+        if (maxDiff <= 7) { regText += ' ✅ (регулярный)'; }
+        else if (maxDiff <= 14) { regStatus = 'warning'; regText += ' ⚠️ (средняя регулярность)'; }
+        else { regStatus = 'danger'; regText += ' ❌ (нерегулярный)'; }
+        analysis.push({ text: regText, type: regStatus });
+    }
+    
+    const delay = getDelayDays();
+    if (delay > 0) {
+        let status = 'danger';
+        let text = `⏳ Задержка: ${delay} дней`;
+        if (delay > 5) { text += ' ❗ (обратись к врачу)'; }
+        analysis.push({ text, type: status });
+    }
+    
+    if (!arePredictionsDisabled()) {
+        const avg = getAverageCycle();
+        const ovulationDay = Math.round(avg - 14);
+        analysis.push({
+            text: `🥚 Овуляция ожидается на ${ovulationDay}-й день цикла`,
+            type: 'info'
+        });
+    }
+    
+    return analysis;
+}
+
+// ----- СОВЕТЫ -----
+function getTips(dateStr) {
+    const day = getCycleDay(dateStr);
+    const tips = [];
+    const symptoms = getSymptomsForDate(dateStr);
+    
+    if (day === null) {
+        tips.push('🌸 Начни отмечать дни месячных, чтобы получать советы');
+        return tips;
+    }
+    
+    const allPeriodDays = getAllPeriodDays();
+    const avg = getAverageCycle();
+    const ovulationDay = Math.round(avg - 14);
+    const delay = getDelayDays();
+    const starts = getPeriodStarts();
+    
+    if (starts.length < 2) {
+        tips.push('📊 Отметь 2 цикла для точных прогнозов');
+        tips.push('🌸 Продолжай отмечать дни месячных');
+        return tips;
+    }
+    
+    if (arePredictionsDisabled()) {
+        if (avg < 20 || avg > 45) {
+            tips.push('📊 Средняя длина цикла: ' + avg + ' дней');
+            tips.push('🩺 Если цикл нестабильный — обратись к врачу');
+        } else if (delay > 5) {
+            tips.push('⏳ Задержка ' + delay + ' дней');
+            tips.push('🧘 Стресс может влиять на цикл');
+        }
+        return tips;
+    }
+    
+    if (allPeriodDays.has(dateStr)) {
+        tips.push('🩸 День месячных. Отдыхай, пей тёплую воду.');
+        tips.push('🍫 Шоколад и магний помогут при спазмах.');
+        if (symptoms.includes('pain') || symptoms.includes('cramps')) {
+            tips.push('🛁 Тёплая грелка снимет боль.');
+        }
+        if (symptoms.includes('headache')) {
+            tips.push('💧 Пей больше воды, проветри комнату.');
+        }
+        if (symptoms.includes('fatigue')) {
+            tips.push('😴 Сегодня особенно важно выспаться.');
+        }
+    } else if (day < ovulationDay) {
+        tips.push('💪 Фолликулярная фаза. Энергия растёт!');
+        tips.push('🥗 Ешь больше зелени и белка.');
+        tips.push('🏃 Отличное время для спорта.');
+    } else if (day === ovulationDay || day === ovulationDay + 1) {
+        tips.push('🥚 Овуляция! Высокая фертильность.');
+        tips.push('❤️ Прислушивайся к своему телу.');
+    } else if (day > ovulationDay && day < avg - 7) {
+        tips.push('🌿 Лютеиновая фаза. Время для творчества.');
+        tips.push('☕ Умерь кофеин, добавь омега-3.');
+    } else if (day >= avg - 7 && day < avg) {
+        tips.push('😤 ПМС. Будь нежной к себе.');
+        tips.push('🛁 Тёплая ванна с солью расслабит.');
+        tips.push('🍌 Бананы и орехи помогут при ПМС.');
+        if (symptoms.includes('breast')) {
+            tips.push('🤱 Удобный бюстгальтер снимет дискомфорт.');
+        }
+        if (symptoms.includes('mood')) {
+            tips.push('🧘 Медитация или йога успокоят.');
+        }
+    } else if (day >= avg) {
+        if (delay > 5) {
+            tips.push('⏳ Задержка больше 5 дней — обратись к врачу.');
+            tips.push('🧘 Стресс может влиять на цикл.');
+        } else {
+            tips.push('⏳ Небольшая задержка — это нормально.');
+            tips.push('🧘 Расслабься, стресс влияет на цикл.');
+        }
+    }
+    
+    return tips;
+}
+
+// ----- ОБНОВЛЕНИЕ СТАТИСТИКИ -----
+function updateStats() {
+    try {
+        const todayStr = getTodayStr();
+        const cycleDay = getCycleDay(todayStr);
+        const daysUntil = getDaysUntilNextPeriod();
+        const avg = getAverageCycle();
+        const delay = getDelayDays();
+        const starts = getPeriodStarts();
+        const predictionsDisabled = arePredictionsDisabled();
+        
+        document.getElementById('cycleDay').textContent = cycleDay !== null ? cycleDay : '--';
+        document.getElementById('daysUntilPeriod').textContent = daysUntil !== null ? daysUntil : '--';
+        document.getElementById('delayDays').textContent = delay;
+        document.getElementById('cycleLength').textContent = avg;
+        
+        const banner = document.getElementById('warningBanner');
+        if (starts.length < 2) {
+            banner.textContent = '⚠️ Отметьте 2 цикла для прогнозов. Сейчас: ' + starts.length + ' циклов';
+            banner.classList.add('show');
+        } else if (predictionsDisabled && (avg < 20 || avg > 45)) {
+            banner.textContent = '⚠️ Средняя длина цикла: ' + avg + ' дней. Прогнозы отключены.';
+            banner.classList.add('show');
+        } else if (predictionsDisabled && delay > 5) {
+            banner.textContent = '⚠️ Задержка ' + delay + ' дней. Прогнозы отключены.';
+            banner.classList.add('show');
+        } else {
+            banner.classList.remove('show');
+        }
+        
+        const delayEl = document.getElementById('delayInfo');
+        delayEl.className = 'info-item';
+        if (delay > 0) {
+            delayEl.classList.add('danger');
+        } else if (daysUntil !== null && daysUntil <= 7 && daysUntil > 0) {
+            delayEl.classList.add('warning');
+        }
+        if (predictionsDisabled) {
+            delayEl.classList.add('disabled');
+        }
+        
+        if (starts.length > 0) {
+            const lastStart = strToDate(starts[starts.length - 1]);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const diff = Math.floor((today - lastStart) / (1000*60*60*24)) + 1;
+            document.getElementById('periodDaysCount').textContent = diff > 0 ? diff : 0;
+        } else {
+            document.getElementById('periodDaysCount').textContent = 0;
+        }
+        
+        document.getElementById('avgCycleLength').textContent = avg;
+        document.getElementById('periodCount').textContent = starts.length;
+        
+        const phase = getPhase(todayStr);
+        document.getElementById('phaseName').textContent = phase.name;
+        document.getElementById('phaseDesc').textContent = phase.desc;
+        
+        const moon = getMoonPhase(todayStr);
+        document.getElementById('moonEmoji').textContent = moon.emoji;
+        document.getElementById('moonText').textContent = moon.name;
+        
+        const normal = getNormalSymptoms(cycleDay, avg);
+        const list = document.getElementById('normalSymptomsList');
+        list.innerHTML = '';
+        normal.symptoms.forEach(s => {
+            const span = document.createElement('span');
+            span.className = 'symptom-tag ' + (s.type || '');
+            span.textContent = s.text;
+            list.appendChild(span);
+        });
+        
+        updateSymptomsUI();
+        
+        const analysis = analyzeCycles();
+        const analysisContainer = document.getElementById('analysisContainer');
+        analysisContainer.innerHTML = '';
+        analysis.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'analysis-item';
+            div.innerHTML = item.text;
+            analysisContainer.appendChild(div);
+        });
+        
+        const tips = getTips(todayStr);
+        const container = document.getElementById('tipsContainer');
+        container.innerHTML = '';
+        if (tips.length === 0) {
+            container.innerHTML = '<div class="tip">🌸 Отмечай дни, чтобы получать советы</div>';
+        } else {
+            tips.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'tip';
+                div.textContent = t;
+                container.appendChild(div);
+            });
+        }
+    } catch(e) {
+        console.log('Ошибка обновления:', e);
+    }
+}
+
+// ----- СОХРАНЕНИЕ/ЗАГРУЗКА -----
+function saveData() {
+    localStorage.setItem('periodCalendarFullData', JSON.stringify(periodData));
+    const banner = document.getElementById('syncBanner');
+    const icon = document.getElementById('syncIcon');
+    const statusEl = document.getElementById('syncStatus');
+    banner.className = 'sync-banner';
+    icon.textContent = '💾';
+    statusEl.textContent = 'Данные сохранены в браузере ✅';
+    setTimeout(() => {
+        statusEl.textContent = 'Данные в кэше браузера';
+    }, 2000);
+}
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem('periodCalendarFullData');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.periodDays) periodData.periodDays = parsed.periodDays;
+            if (parsed.excludedCycles) periodData.excludedCycles = parsed.excludedCycles;
+            if (parsed.symptoms) periodData.symptoms = parsed.symptoms;
+            return true;
+        }
+    } catch(e) {}
+    return false;
+}
+
+// ----- ЭКСПОРТ/ИМПОРТ ДАННЫХ -----
+function exportData() {
+    const data = {
+        periodDays: periodData.periodDays,
+        excludedCycles: periodData.excludedCycles,
+        symptoms: periodData.symptoms,
+        exportedAt: new Date().toISOString()
+    };
+    
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'calendar_backup_' + new Date().toISOString().split('T')[0] + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    const banner = document.getElementById('syncBanner');
+    const icon = document.getElementById('syncIcon');
+    const statusEl = document.getElementById('syncStatus');
+    banner.className = 'sync-banner';
+    icon.textContent = '📤';
+    statusEl.textContent = 'Данные экспортированы! ✅';
+    setTimeout(() => {
+        statusEl.textContent = 'Данные в кэше браузера';
+    }, 2000);
+}
+
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                const data = JSON.parse(event.target.result);
+                if (data.periodDays) periodData.periodDays = data.periodDays;
+                if (data.excludedCycles) periodData.excludedCycles = data.excludedCycles;
+                if (data.symptoms) periodData.symptoms = data.symptoms;
+                
+                saveData();
+                renderCalendar();
+                updateStats();
+                
+                const banner = document.getElementById('syncBanner');
+                const icon = document.getElementById('syncIcon');
+                const statusEl = document.getElementById('syncStatus');
+                banner.className = 'sync-banner';
+                icon.textContent = '📥';
+                statusEl.textContent = 'Данные загружены! ✅';
+                setTimeout(() => {
+                    statusEl.textContent = 'Данные в кэше браузера';
+                }, 2000);
+            } catch(err) {
+                alert('❌ Ошибка загрузки файла: неверный формат');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+// ----- ОБРАБОТЧИКИ -----
+function handleDayClick(dateStr) {
+    try {
+        const date = strToDate(dateStr);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        
+        if (date > today) return;
+        
+        const allPeriodDays = getAllPeriodDays();
+        const isProtected = isDayProtected(dateStr);
+        
+        if (allPeriodDays.has(dateStr)) {
+            if (isProtected) {
+                const sorted = [...periodData.periodDays].sort();
+                const lastDay = sorted[sorted.length - 1];
+                if (dateStr !== lastDay) return;
+            }
+            const index = periodData.periodDays.indexOf(dateStr);
+            if (index !== -1) {
+                periodData.periodDays.splice(index, 1);
+            }
+        } else {
+            periodData.periodDays.push(dateStr);
+        }
+        
+        periodData.periodDays.sort();
+        saveData();
+        renderCalendar();
+        updateStats();
+    } catch(e) {
+        console.log('Ошибка клика:', e);
+    }
+}
+
+function handleSymptomClick(symptom) {
+    const todayStr = getTodayStr();
+    toggleSymptom(todayStr, symptom);
+}
+
+// ----- РЕНДЕР КАЛЕНДАРЯ -----
+function renderCalendar() {
+    try {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        
+        document.getElementById('monthYear').textContent = 
+            new Date(year, month).toLocaleString('ru', { month: 'long', year: 'numeric' });
+        
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        let startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        
+        const container = document.getElementById('calendarDays');
+        container.innerHTML = '';
+        
+        for (let i = 0; i < startOffset; i++) {
+            const div = document.createElement('div');
+            div.className = 'day empty';
+            container.appendChild(div);
+        }
+        
+        const todayStr = getTodayStr();
+        const allPeriodDays = getAllPeriodDays();
+        const predictedPeriod = getPredictedPeriodDays();
+        const predictedOvulation = getPredictedOvulationDays();
+        const predictedPMS = getPredictedPMSDays();
+        const delay = getDelayDays();
+        const predictionsDisabled = arePredictionsDisabled();
+        
+        for (let d = 1; d <= daysInMonth; d++) {
+            const date = new Date(year, month, d);
+            const dateStr = dateToStr(date);
+            const dateObj = strToDate(dateStr);
+            const todayObj = strToDate(todayStr);
+            
+            const div = document.createElement('div');
+            div.className = 'day';
+            div.textContent = d;
+            
+            if (dateStr === todayStr) {
+                div.classList.add('today');
+            }
+            
+            const isProtected = isDayProtected(dateStr) && allPeriodDays.has(dateStr);
+            if (isProtected) {
+                const sorted = [...periodData.periodDays].sort();
+                const lastDay = sorted[sorted.length - 1];
+                if (dateStr !== lastDay) {
+                    div.classList.add('protected');
+                    const lockSpan = document.createElement('span');
+                    lockSpan.className = 'lock-icon';
+                    lockSpan.textContent = '🔒';
+                    div.appendChild(lockSpan);
+                }
+            }
+            
+            if (allPeriodDays.has(dateStr)) {
+                div.classList.add('period');
+            }
+            else if (!predictionsDisabled && dateObj >= todayObj) {
+                if (predictedPeriod.has(dateStr)) {
+                    div.classList.add('predicted-period');
+                } else if (predictedOvulation.has(dateStr)) {
+                    div.classList.add('predicted-ovulation');
+                } else if (predictedPMS.has(dateStr)) {
+                    div.classList.add('predicted-pms');
+                }
+            }
+            
+            if (predictedOvulation.has(dateStr) && dateObj < todayObj && !predictionsDisabled) {
+                div.classList.add('ovulation');
+            }
+            
+            if (predictedPMS.has(dateStr) && dateObj < todayObj && !predictionsDisabled) {
+                div.classList.add('pms');
+            }
+            
+            if (delay > 0 && dateObj >= todayObj && dateObj < new Date(todayObj.getTime() + delay * 86400000)) {
+                div.classList.add('delay');
+            }
+            
+            const symptoms = getSymptomsForDate(dateStr);
+            if (symptoms.length > 0 && dateObj <= todayObj) {
+                const dot = document.createElement('span');
+                dot.className = 'symptom-dot';
+                div.appendChild(dot);
+            }
+            
+            const moon = getMoonPhase(dateStr);
+            const moonSpan = document.createElement('span');
+            moonSpan.className = 'moon-icon';
+            moonSpan.textContent = moon.emoji;
+            div.appendChild(moonSpan);
+            
+            div.addEventListener('click', function() {
+                handleDayClick(dateStr);
+            });
+            
+            container.appendChild(div);
+        }
+    } catch(e) {
+        console.log('Ошибка рендера:', e);
+    }
+}
+
+// ----- ОЧИСТКА -----
+function resetPastCycles() {
+    try {
+        const starts = getPeriodStarts();
+        if (starts.length === 0) {
+            alert('Нет данных для очистки');
+            return;
+        }
+        
+        const lastStart = starts[starts.length - 1];
+        const lastStartDate = strToDate(lastStart);
+        
+        const toRemove = periodData.periodDays.filter(d => {
+            const date = strToDate(d);
+            return date < lastStartDate;
+        });
+        
+        if (toRemove.length === 0) {
+            alert('Нет прошлых циклов для очистки. Текущий цикл защищён.');
+            return;
+        }
+        
+        if (confirm('🗑️ Удалить все данные за прошлые циклы?\n\nТекущий цикл (с ' + lastStart + ') будет сохранён.')) {
+            periodData.periodDays = periodData.periodDays.filter(d => {
+                const date = strToDate(d);
+                return date >= lastStartDate;
+            });
+            for (const dateStr in periodData.symptoms) {
+                const date = strToDate(dateStr);
+                if (date < lastStartDate) {
+                    delete periodData.symptoms[dateStr];
+                }
+            }
+            periodData.excludedCycles = [];
+            saveData();
+            renderCalendar();
+            updateStats();
+        }
+    } catch(e) {
+        console.log('Ошибка очистки:', e);
+    }
+}
+
+function toggleExcludeCurrentCycle() {
+    try {
+        const lastStart = getLastPeriodStart();
+        if (!lastStart) {
+            alert('Нет данных для исключения');
+            return;
+        }
+        
+        const index = periodData.excludedCycles.indexOf(lastStart);
+        if (index !== -1) {
+            periodData.excludedCycles.splice(index, 1);
+            document.getElementById('excludeBtn').classList.remove('active');
+            document.getElementById('excludeBtn').textContent = '⏭️ Исключить этот цикл';
+        } else {
+            periodData.excludedCycles.push(lastStart);
+            document.getElementById('excludeBtn').classList.add('active');
+            document.getElementById('excludeBtn').textContent = '✅ Цикл исключён';
+        }
+        
+        saveData();
+        updateStats();
+        renderCalendar();
+    } catch(e) {
+        console.log('Ошибка исключения:', e);
+    }
+}
+
+// ----- ИНИЦИАЛИЗАЦИЯ -----
+function init() {
+    try {
+        loadData();
+        
+        const lastStart = getLastPeriodStart();
+        if (lastStart && periodData.excludedCycles.includes(lastStart)) {
+            document.getElementById('excludeBtn').classList.add('active');
+            document.getElementById('excludeBtn').textContent = '✅ Цикл исключён';
+        }
+        
+        document.querySelectorAll('.symptom-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                handleSymptomClick(this.dataset.symptom);
+            });
+        });
+        
+        document.getElementById('prevMonth').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+        document.getElementById('nextMonth').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+        document.getElementById('resetBtn').addEventListener('click', resetPastCycles);
+        document.getElementById('excludeBtn').addEventListener('click', toggleExcludeCurrentCycle);
+        document.getElementById('exportBtn').addEventListener('click', exportData);
+        document.getElementById('importBtn').addEventListener('click', importData);
+        
+        renderCalendar();
+        updateStats();
+        
+        setInterval(() => {
+            updateStats();
+            renderCalendar();
+        }, 60000);
+    } catch(e) {
+        console.log('Ошибка инициализации:', e);
+        renderCalendar();
+        updateStats();
+    }
+}
+
+// Запуск
+init();
+</script>
+</body>
+</html>
